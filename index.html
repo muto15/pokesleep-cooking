@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>作れる料理チェッカー</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        h1, h2 {
+            color: #333;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        label {
+            display: inline-block;
+            margin-bottom: 5px;
+            margin-right: 5px;
+        }
+        input[type="number"] { /* グローバルな設定 */
+            width: 80px;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            padding: 10px 15px;
+            background-color: #5cb85c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+            margin-top: 5px;
+        }
+        button:hover {
+            background-color: #4cae4c;
+        }
+
+        #owned-ingredients-inputs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 8px; 
+            border: 1px solid #eee;
+            padding: 10px;
+        }
+        .ingredient-item {
+            padding: 5px; 
+            border: 1px solid #f0f0f0;
+            border-radius: 3px;
+            display: flex;
+            justify-content: space-between; 
+            align-items: center;
+            font-size: 0.8em; 
+            margin-bottom: 0; 
+        }
+        .ingredient-item label {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-right: 5px; 
+            line-height: 1.2;
+            flex-grow: 1; 
+            margin-bottom: 0; 
+        }
+        .ingredient-item input[type="number"] { 
+            width: 50px;       
+            font-size: 1em;    
+            padding: 3px;      
+            margin-left: 5px;  
+            height: auto;
+            line-height: 1.2;
+            margin-bottom: 0; 
+            flex-shrink: 0; 
+        }
+
+        ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        li {
+            padding: 8px;
+            margin-bottom: 5px;
+            border-radius: 3px;
+        }
+        #recipes-list li,
+        #available-recipes-list li,
+        #menu-list li {
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+        }
+
+        #recipes-list li {
+            background-color: #d9edf7;
+        }
+        #available-recipes-list li {
+            background-color: #e9e9e9;
+        }
+
+        #recipes-list li button,
+        #available-recipes-list li button {
+            margin-left: 10px;
+            padding: 5px 10px;
+            font-size: 0.9em;
+            flex-shrink: 0;
+        }
+        .add-to-menu-registered { 
+            background-color: #ff9800; 
+        }
+        .add-to-menu-registered:hover {
+            background-color: #f57c00;
+        }
+       
+        #menu-list li.from-registered {
+            background-color: #fff9c4; 
+            border-left: 5px solid #ffeb3b;
+        }
+        #menu-list li.from-available {
+            background-color: #c8e6c9; 
+            border-left: 5px solid #4CAF50;
+        }
+        #menu-list li button {
+            background-color: #f44336;
+            padding: 3px 8px;
+            font-size: 0.8em;
+            flex-shrink: 0;
+        }
+        #menu-list li button:hover {
+            background-color: #d32f2f;
+        }
+
+        #reset-menu-button {
+            background-color: #f44336;
+            margin-top: 10px;
+        }
+        #reset-menu-button:hover {
+            background-color: #d32f2f;
+        }
+        #reset-ingredients-button {
+            background-color: #78909c;
+        }
+        #reset-ingredients-button:hover {
+            background-color: #546e7a;
+        }
+
+        #genre-filter-buttons {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .genre-button {
+            background-color: #6c757d;
+            margin: 0 5px;
+        }
+        .genre-button.active {
+            background-color: #007bff;
+            color: white;
+            font-weight: bold;
+        }
+        .hidden {
+            display: none;
+        }
+        #toggle-recipes-button {
+            font-size: 0.8em;
+            padding: 4px 8px;
+            margin-left: 15px;
+            background-color: #777;
+        }
+        #toggle-recipes-button:hover {
+            background-color: #555;
+        }
+        
+        #required-ingredients-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            padding-top: 10px;
+        }
+        #required-ingredients-list li {
+            font-size: 0.9em;
+            padding: 8px;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            background-color: #fff;
+            display: block;
+        }
+        .surplus { 
+            color: #2e7d32;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+        .deficit { 
+            color: #c62828;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>作れる料理チェッカー</h1>
+
+        <div class="section" id="owned-ingredients-section">
+            <h2>手持ちの材料</h2>
+            <div id="owned-ingredients-inputs"></div>
+            <button type="button" id="check-recipes-button">作れる料理を検索</button>
+            <button type="button" id="reset-ingredients-button">材料をリセット</button>
+        </div>
+
+        <div class="section" id="recipes-display-section">
+            <h2>
+                登録済みレシピ
+                <button type="button" id="toggle-recipes-button">表示する</button>
+            </h2>
+            <div id="genre-filter-buttons">
+                <button type="button" class="genre-button active" data-genre="カレー・シチュー">カレー・シチュー</button>
+                <button type="button" class="genre-button" data-genre="サラダ">サラダ</button>
+                <button type="button" class="genre-button" data-genre="ドリンク・デザート">ドリンク・デザート</button>
+            </div>
+            <ul id="recipes-list" class="hidden"></ul>
+        </div>
+
+        <div class="section" id="results-section">
+            <h2>作れる料理</h2>
+            <ul id="available-recipes-list"></ul>
+        </div>
+
+        <div class="section" id="menu-plan-section">
+            <h2>今日の献立</h2>
+            <ul id="menu-list"></ul>
+            <button type="button" id="reset-menu-button" style="display: none;">献立をリセット</button>
+        </div>
+        
+        <div class="section" id="required-ingredients-section">
+            <h2>献立に必要な材料合計</h2>
+            <ul id="required-ingredients-list"></ul>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. 材料リストとレシピデータ (JavaScript部分は変更なし) ---
+        const allMaterialNames = ["ふといながねぎ", "あじわいキノコ", "とくせんエッグ", "ほっこりポテト", "とくせんリンゴ", "げきからハーブ", "マメミート", "モーモーミルク", "あまいミツ", "ピュアなオイル", "あったかジンジャー", "あんみんトマト", "リラックスカカオ","おいしいシッポ","ワクサカ大豆","ワクサカコーン", "めざましコーヒー", "あったかハーブ"];
+        allMaterialNames.sort();
+        const recipes = [ { name: "とくせんリンゴカレー", genre: "カレー・シチュー", ingredients: [{ name: "とくせんリンゴ", quantity: 7 }] }, { name: "たんじゅんホワイトシチュー", genre: "カレー・シチュー", ingredients: [{ name: "モーモーミルク", quantity: 7 }] }, { name: "ベイビィハニーカレー", genre: "カレー・シチュー", ingredients: [{ name: "あまいミツ", quantity: 7 }] }, { name: "マメバーグカレー", genre: "カレー・シチュー", ingredients: [{ name: "マメミート", quantity: 7 }] }, { name: "濃厚チーズバーグカレー", genre: "カレー・シチュー", ingredients: [{ name: "モーモーミルク", quantity: 8 }, { name: "マメミート", quantity: 8 }] }, { name: "ひでりカツレツカレー", genre: "カレー・シチュー", ingredients: [{ name: "マメミート", quantity: 10 }, { name: "ピュアなオイル", quantity: 5 }] }, { name: "サンパワートマトカレー", genre: "カレー・シチュー", ingredients: [{ name: "あったかハーブ", quantity: 5 }, { name: "あんみんトマト", quantity: 10 }] }, { name: "とろけるオムカレー", genre: "カレー・シチュー", ingredients: [{ name: "とくせんエッグ", quantity: 10 }, { name: "あんみんトマト", quantity: 6 }] }, { name: "ほっこりホワイトシチュー", genre: "カレー・シチュー", ingredients: [{ name: "モーモーミルク", quantity: 10 }, { name: "ほっこりポテト", quantity: 8 }] }, { name: "ワカクサ大豆ビルドアップマメカレー", genre: "カレー・シチュー", ingredients: [{ name: "ワクサカ大豆", quantity: 12 }, { name: "マメミート", quantity: 6 }, { name: "とくせんエッグ", quantity: 4 }, { name: "あったかハーブ", quantity: 4 }] }, { name: "キノコのほうしカレー", genre: "カレー・シチュー", ingredients: [{ name: "あじわいキノコ", quantity: 14 }, { name: "ほっこりポテト", quantity: 9 }] }, { name: "おやこあいカレー", genre: "カレー・シチュー", ingredients: [{ name: "あまいミツ", quantity: 12 }, { name: "とくせんリンゴ", quantity: 11 }, { name: "とくせんエッグ", quantity: 8 }, { name: "ほっこりポテト", quantity: 4 }] }, { name: "じゅうなんコーンシチュー", genre: "カレー・シチュー", ingredients: [{ name: "ワクサカコーン", quantity: 14 }, { name: "モーモーミルク", quantity: 8 }, { name: "ほっこりポテト", quantity: 8 }] }, { name: "ビリビリパンチ辛口カレー", genre: "カレー・シチュー", ingredients: [{ name: "めざましコーヒー", quantity: 11 }, { name: "あったかハーブ", quantity: 11 }, { name: "あまいミツ", quantity: 11 }] }, { name: "からくちネギもりカレー", genre: "カレー・シチュー", ingredients: [{ name: "ふといながねぎ", quantity: 14 }, { name: "あったかジンジャー", quantity: 10 }, { name: "あったかハーブ", quantity: 8 }] }, { name: "あぶりテールカレー", genre: "カレー・シチュー", ingredients: [{ name: "おいしいシッポ", quantity: 8 }, { name: "あったかハーブ", quantity: 25 }] }, { name: "ぜったいねむりバターカレー", genre: "カレー・シチュー", ingredients: [{ name: "ほっこりポテト", quantity: 18 }, { name: "あんみんトマト", quantity: 15 }, { name: "リラックスカカオ", quantity: 12 }, { name: "モーモーミルク", quantity: 10 }] }, { name: "ニンジャカレー", genre: "カレー・シチュー", ingredients: [{ name: "ワクサカ大豆", quantity: 24 }, { name: "マメミート", quantity: 9 }, { name: "ふといながねぎ", quantity: 12 }, { name: "あじわいキノコ", quantity: 5 }] }, { name: "れんごくコーンキーマカレー", genre: "カレー・シチュー", ingredients: [{ name: "あったかハーブ", quantity: 27 }, { name: "マメミート", quantity: 24 }, { name: "ワクサカコーン", quantity: 14 }, { name: "あったかジンジャー", quantity: 12 }] }, { name: "めざめるパワフルチーズカレー", genre: "カレー・シチュー", ingredients: [{ name: "ワクサカ大豆", quantity: 28 }, { name: "あんみんトマト", quantity: 25 }, { name: "あじわいキノコ", quantity: 23 }, { name: "めざましコーヒー", quantity: 16 }] }, { name: "とくせんリンゴサラダ", genre: "サラダ", ingredients: [{ name: "とくせんリンゴ", quantity: 8 }] }, { name: "マメハムサラダ", genre: "サラダ", ingredients: [{ name: "マメミート", quantity: 8 }] }, { name: "あんみんトマトサラダ", genre: "サラダ", ingredients: [{ name: "あんみんトマト", quantity: 8 }] }, { name: "ゆきかきシーザーサラダ", genre: "サラダ", ingredients: [{ name: "モーモーミルク", quantity: 10 }, { name: "マメミート", quantity: 6 }] }, { name: "ねっぷうとうふサラダ", genre: "サラダ", ingredients: [{ name: "あったかハーブ", quantity: 6 }, { name: "ワクサカ大豆", quantity: 10 }] }, { name: "メロメロりんごのチーズサラダ", genre: "サラダ", ingredients: [{ name: "とくせんリンゴ", quantity: 15 }, { name: "モーモーミルク", quantity: 5 }, { name: "ピュアなオイル", quantity: 3 }] }, { name: "めんえきネギサラダ", genre: "サラダ", ingredients: [{ name: "ふといながねぎ", quantity: 10 }, { name: "あったかジンジャー", quantity: 5 }] }, { name: "みだれづきコーンサラダ", genre: "サラダ", ingredients: [{ name: "ワクサカコーン", quantity: 9 }, { name: "ピュアなオイル", quantity: 8 }] }, { name: "モーモーカプレーゼ", genre: "サラダ", ingredients: [{ name: "モーモーミルク", quantity: 12 }, { name: "あんみんトマト", quantity: 6 }, { name: "ピュアなオイル", quantity: 5 }] }, { name: "ばかぢからワイルドサラダ", genre: "サラダ", ingredients: [{ name: "マメミート", quantity: 9 }, { name: "あったかジンジャー", quantity: 6 }, { name: "とくせんエッグ", quantity: 5 }, { name: "ほっこりポテト", quantity: 3 }] }, { name: "うるおいとうふサラダ", genre: "サラダ", ingredients: [{ name: "ワクサカ大豆", quantity: 15 }, { name: "あんみんトマト", quantity: 9 }] }, { name: "ムラっけチョコミートサラダ", genre: "サラダ", ingredients: [{ name: "リラックスカカオ", quantity: 14 }, { name: "マメミート", quantity: 9 }] }, { name: "くいしんぼうポテトサラダ", genre: "サラダ", ingredients: [{ name: "ほっこりポテト", quantity: 14 }, { name: "とくせんエッグ", quantity: 9 }, { name: "マメミート", quantity: 7 }, { name: "とくせんリンゴ", quantity: 6 }] }, { name: "オーバーヒートサラダ", genre: "サラダ", ingredients: [{ name: "あったかジンジャー", quantity: 10 }, { name: "げきからハーブ", quantity: 6 }, { name: "あんみんトマト", quantity: 8 }] }, { name: "きのこほうしのいやしサラダ", genre: "サラダ", ingredients: [{ name: "あじわいキノコ", quantity: 17 }, { name: "あんみんトマト", quantity: 8 }, { name: "ピュアなオイル", quantity: 8 }] }, { name: "めいそうスイートサラダ", genre: "サラダ", ingredients: [{ name: "とくせんリンゴ", quantity: 21 }, { name: "あまいミツ", quantity: 16 }, { name: "ワクサカコーン", quantity: 12 }] }, { name: "ヤドンもテールのハーブサラダ", genre: "サラダ", ingredients: [{ name: "おいしいシッポ", quantity: 10 }, { name: "げきからハーブ", quantity: 10 }, { name: "あんみんトマト", quantity: 15 }] }, { name: "クロスチョップドサラダ", genre: "サラダ", ingredients: [{ name: "とくせんエッグ", quantity: 20 }, { name: "マメミート", quantity: 15 }, { name: "ワクサカコーン", quantity: 11 }, { name: "あんみんトマト", quantity: 10 }] }, { name: "ワカクササラダ", genre: "サラダ", ingredients: [{ name: "ピュアなオイル", quantity: 22 }, { name: "ワクサカコーン", quantity: 17 }, { name: "あんみんトマト", quantity: 14 }, { name: "ほっこりポテト", quantity: 9 }] }, { name: "ニンジャサラダ", genre: "サラダ", ingredients: [{ name: "ワクサカ大豆", quantity: 19 }, { name: "あじわいキノコ", quantity: 12 }, { name: "ふといながねぎ", quantity: 9 }, { name: "あったかジンジャー", quantity: 9 }] }, { name: "まけんきソイケーキサラダ", genre: "サラダ", ingredients: [{ name: "めざましコーヒー", quantity: 28 }, { name: "マメミート", quantity: 28 }, { name: "ピュアなオイル", quantity: 22 }, { name: "ほっこりポテト", quantity: 22 }] }, { name: "モーモーホットミルク", genre: "ドリンク・デザート", ingredients: [{ name: "モーモーミルク", quantity: 7 }] }, { name: "とくせんリンゴジュース", genre: "ドリンク・デザート", ingredients: [{ name: "とくせんリンゴ", quantity: 8 }] }, { name: "クラフトサイコソーダ", genre: "ドリンク・デザート", ingredients: [{ name: "あまいミツ", quantity: 9 }] }, { name: "ねがいごとアップルパイ", genre: "ドリンク・デザート", ingredients: [{ name: "とくせんリンゴ", quantity: 12 }, { name: "モーモーミルク", quantity: 4 }] }, { name: "じゅくせいスイートポテト", genre: "ドリンク・デザート", ingredients: [{ name: "ほっこりポテト", quantity: 9 }, { name: "モーモーミルク", quantity: 5 }] }, { name: "ひのこのジンジャーティー", genre: "ドリンク・デザート", ingredients: [{ name: "あったかジンジャー", quantity: 9 }, { name: "とくせんリンゴ", quantity: 7 }] }, { name: "マイペースやさいジュース", genre: "ドリンク・デザート", ingredients: [{ name: "あんみんトマト", quantity: 9 }, { name: "とくせんリンゴ", quantity: 7 }] }, { name: "かえんほうしゃフルーツサイダー", genre: "ドリンク・デザート", ingredients: [{ name: "とくせんリンゴ", quantity: 8 }, { name: "ワクサカ大豆", quantity: 7 }] }, { name: "おおあじゴマプリン", genre: "ドリンク・デザート", ingredients: [{ name: "ピュアなオイル", quantity: 10 }, { name: "モーモーミルク", quantity: 7 }, { name: "あまいミツ", quantity: 6 }] }, { name: "はりきりプロテインスムージー", genre: "ドリンク・デザート", ingredients: [{ name: "ワクサカ大豆", quantity: 15 }, { name: "リラックスカカオ", quantity: 8 }] }, { name: "あまいかおりチョコケーキ", genre: "ドリンク・デザート", ingredients: [{ name: "あまいミツ", quantity: 9 }, { name: "リラックスカカオ", quantity: 8 }, { name: "モーモーミルク", quantity: 7 }] }, { name: "はなびらのまいタルト", genre: "ドリンク・デザート", ingredients: [{ name: "リラックスカカオ", quantity: 11 }, { name: "とくせんリンゴ", quantity: 11 }] }, { name: "あくまのキッスフルーツオレ", genre: "ドリンク・デザート", ingredients: [{ name: "とくせんリンゴ", quantity: 11 }, { name: "モーモーミルク", quantity: 9 }, { name: "あまいミツ", quantity: 7 }, { name: "リラックスカカオ", quantity: 8 }] }, { name: "ふくつのジンジャークッキー", genre: "ドリンク・デザート", ingredients: [{ name: "あまいミツ", quantity: 14 }, { name: "あったかジンジャー", quantity: 12 }, { name: "リラックスカカオ", quantity: 5 }, { name: "とくせんエッグ", quantity: 4 }] }, { name: "ネロリのデトックスティー", genre: "ドリンク・デザート", ingredients: [{ name: "あったかジンジャー", quantity: 15 }, { name: "とくせんリンゴ", quantity: 11 }, { name: "あじわいキノコ", quantity: 9 }] }, { name: "ちからもちソイドーナツ", genre: "ドリンク・デザート", ingredients: [{ name: "ピュアなオイル", quantity: 12 }, { name: "ワクサカ大豆", quantity: 16 }, { name: "リラックスカカオ", quantity: 7 }] }, { name: "だいばくはつポップコーン", genre: "ドリンク・デザート", ingredients: [{ name: "ワクサカコーン", quantity: 15 }, { name: "ピュアなオイル", quantity: 14 }, { name: "モーモーミルク", quantity: 7 }] }, { name: "はやおきコーヒーゼリー", genre: "ドリンク・デザート", ingredients: [{ name: "めざましコーヒー", quantity: 16 }, { name: "ワクサカコーン", quantity: 14 }, { name: "あまいミツ", quantity: 12 }] }, { name: "かたやぶりコーンティラミス", genre: "ドリンク・デザート", ingredients: [{ name: "めざましコーヒー", quantity: 14 }, { name: "ワクサカコーン", quantity: 14 }, { name: "モーモーミルク", quantity: 12 }] }, { name: "プリンアラモードプリン", genre: "ドリンク・デザート", ingredients: [{ name: "あまいミツ", quantity: 20 }, { name: "とくせんエッグ", quantity: 15 }, { name: "モーモーミルク", quantity: 10 }, { name: "とくせんリンゴ", quantity: 10 }] }, { name: "おちゃかいコーンスコーン", genre: "ドリンク・デザート", ingredients: [{ name: "あったかジンジャー", quantity: 20 }, { name: "ワクサカコーン", quantity: 18 }, { name: "モーモーミルク", quantity: 9 }] }, { name: "フラワーギフトマカロン", genre: "ドリンク・デザート", ingredients: [{ name: "リラックスカカオ", quantity: 25 }, { name: "とくせんエッグ", quantity: 25 }, { name: "あまいミツ", quantity: 17 }, { name: "モーモーミルク", quantity: 10 }] }, { name: "スパークスパイスソーダ", genre: "ドリンク・デザート", ingredients: [{ name: "とくせんリンゴ", quantity: 35 }, { name: "あったかジンジャー", quantity: 20 }, { name: "めざましコーヒー", quantity: 12 }] }, { name: "ドオーのエクレア", genre: "ドリンク・デザート", ingredients: [{ name: "リラックスカカオ", quantity: 30 }, { name: "モーモーミルク", quantity: 26 }, { name: "めざましコーヒー", quantity: 24 }, { name: "あまいミツ", quantity: 22 }] }];
+
+        // --- 3. アプリケーションのロジック ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const recipesListEl = document.getElementById('recipes-list');
+            const ownedIngredientsInputsEl = document.getElementById('owned-ingredients-inputs');
+            const checkRecipesButton = document.getElementById('check-recipes-button');
+            const availableRecipesListEl = document.getElementById('available-recipes-list');
+            const menuListEl = document.getElementById('menu-list');
+            const resetMenuButton = document.getElementById('reset-menu-button');
+            const genreFilterButtonsContainer = document.getElementById('genre-filter-buttons');
+            const toggleRecipesButton = document.getElementById('toggle-recipes-button');
+            const resetIngredientsButton = document.getElementById('reset-ingredients-button');
+            const requiredIngredientsListEl = document.getElementById('required-ingredients-list');
+            
+            let selectedGenre = 'カレー・シチュー';
+            let currentOwnedIngredients = {};
+            let currentMenu = [];
+
+            function getRecipesByGenre() { return recipes.filter(recipe => recipe.genre === selectedGenre); }
+            
+            function displayRegisteredRecipes(inventory, menuTotals) {
+                recipesListEl.innerHTML = '';
+                const filteredRecipes = getRecipesByGenre(); 
+                filteredRecipes.forEach(recipe => {
+                    const li = document.createElement('li');
+                    const recipeInfoSpan = document.createElement('span');
+                    recipeInfoSpan.style.marginRight = '10px';
+                    let ingredientsString = "材料なし";
+                    if (recipe.ingredients && recipe.ingredients.length > 0) {
+                        ingredientsString = recipe.ingredients.map(ing => {
+                            const ownedQty = inventory[ing.name] || 0;
+                            const currentMenuReq = menuTotals[ing.name] || 0;
+                            const simulatedTotalReq = currentMenuReq + ing.quantity;
+                            const diff = ownedQty - simulatedTotalReq;
+                            return `${ing.name}(${diff})`;
+                        }).join(', ');
+                    }
+                    recipeInfoSpan.textContent = `${recipe.name} (${ingredientsString})`;
+                    li.appendChild(recipeInfoSpan);
+                    const addToMenuButton = document.createElement('button');
+                    addToMenuButton.textContent = '献立に追加';
+                    addToMenuButton.classList.add('add-to-menu-registered'); 
+                    addToMenuButton.dataset.recipeName = recipe.name;
+                    addToMenuButton.dataset.source = 'registered'; 
+                    addToMenuButton.addEventListener('click', handleAddToMenuClick); 
+                    li.appendChild(addToMenuButton);
+                    recipesListEl.appendChild(li);
+                });
+            }
+
+            function createIngredientInputRow(materialName, currentQuantity = 0) {
+                const newItemDiv = document.createElement('div');
+                newItemDiv.classList.add('ingredient-item');
+                const nameLabel = document.createElement('label');
+                const inputId = `owned-qty-${materialName.replace(/[^a-zA-Z0-9一-龠ぁ-んァ-ヶー]/g, '_')}`;
+                nameLabel.setAttribute('for', inputId);
+                nameLabel.textContent = `${materialName}:`;
+                newItemDiv.appendChild(nameLabel);
+                const quantityInput = document.createElement('input');
+                quantityInput.type = 'number';
+                quantityInput.id = inputId;
+                quantityInput.dataset.materialName = materialName;
+                quantityInput.value = currentQuantity;
+                newItemDiv.appendChild(quantityInput);
+                return newItemDiv;
+            }
+
+            function initializeIngredientInputs() {
+                ownedIngredientsInputsEl.innerHTML = '';
+                allMaterialNames.forEach(materialName => {
+                    const quantity = currentOwnedIngredients[materialName] || 0;
+                    const row = createIngredientInputRow(materialName, quantity);
+                    ownedIngredientsInputsEl.appendChild(row);
+                });
+            }
+            
+            function findRecipes(owned) {
+                const available = [];
+                const filteredRecipes = getRecipesByGenre();
+                filteredRecipes.forEach(recipe => {
+                    let canMake = true;
+                    if (recipe.ingredients && recipe.ingredients.length > 0) {
+                        for (const requiredIngredient of recipe.ingredients) {
+                            if (owned[requiredIngredient.name] === undefined || owned[requiredIngredient.name] < requiredIngredient.quantity) {
+                                canMake = false;
+                                break;
+                            }
+                        }
+                    }
+                    if (canMake) { available.push(recipe); }
+                });
+                return available;
+            }
+            
+            function displayAvailableRecipes(availableRecipes, inventory, menuTotals) {
+                availableRecipesListEl.innerHTML = '';
+                if (availableRecipes.length > 0) {
+                    availableRecipes.forEach(recipe => {
+                        const li = document.createElement('li');
+                        const recipeInfoSpan = document.createElement('span');
+                        recipeInfoSpan.style.marginRight = '10px';
+                        
+                        let ingredientsString = recipe.ingredients.map(ing => {
+                            const ownedQty = inventory[ing.name] || 0;
+                            const currentMenuReq = menuTotals[ing.name] || 0;
+                            const simulatedTotalReq = currentMenuReq + ing.quantity;
+                            const diff = ownedQty - simulatedTotalReq;
+                            return `${ing.name}(${diff})`;
+                        }).join(', ');
+
+                        recipeInfoSpan.textContent = `${recipe.name} (${ingredientsString})`;
+                        li.appendChild(recipeInfoSpan);
+
+                        const makeButton = document.createElement('button');
+                        makeButton.textContent = 'この料理を作る';
+                        makeButton.dataset.recipeName = recipe.name;
+                        makeButton.dataset.source = 'available'; 
+                        makeButton.addEventListener('click', handleAddToMenuClick); 
+                        li.appendChild(makeButton);
+                        availableRecipesListEl.appendChild(li);
+                    });
+                } else {
+                    if (Object.keys(currentOwnedIngredients).length === 0 || Object.values(currentOwnedIngredients).every(v => v <= 0)) {
+                        availableRecipesListEl.innerHTML = '<li>手持ちの材料を入力してください。</li>';
+                    } else {
+                        availableRecipesListEl.innerHTML = '<li>これ以上作れる料理はありません。</li>';
+                    }
+                }
+            }
+            
+            function displayMenu() {
+                menuListEl.innerHTML = '';
+                currentMenu.forEach(menuItem => {
+                    const li = document.createElement('li');
+                    const nameSpan = document.createElement('span');
+                    nameSpan.textContent = menuItem.name;
+                    nameSpan.style.marginRight = '10px';
+                    li.appendChild(nameSpan);
+                    const deleteButton = document.createElement('button');
+                    deleteButton.textContent = '削除';
+                    deleteButton.dataset.menuId = menuItem.id;
+                    deleteButton.addEventListener('click', handleRemoveFromMenuClick);
+                    li.appendChild(deleteButton);
+                    if (menuItem.source === 'registered') { li.classList.add('from-registered'); } 
+                    else if (menuItem.source === 'available') { li.classList.add('from-available'); }
+                    menuListEl.appendChild(li);
+                });
+                resetMenuButton.style.display = currentMenu.length > 0 ? 'inline-block' : 'none';
+            }
+            
+            function displayRequiredIngredients() {
+                requiredIngredientsListEl.innerHTML = '';
+                const requiredTotals = {};
+                currentMenu.forEach(menuItem => {
+                    const recipe = recipes.find(r => r.name === menuItem.name);
+                    if (recipe && recipe.ingredients) {
+                        recipe.ingredients.forEach(ing => {
+                            if (!requiredTotals[ing.name]) { requiredTotals[ing.name] = 0; }
+                            requiredTotals[ing.name] += ing.quantity;
+                        });
+                    }
+                });
+                const sortedIngredientNames = Object.keys(requiredTotals).sort();
+                sortedIngredientNames.forEach(ingName => {
+                    const requiredQty = requiredTotals[ingName];
+                    const ownedQty = currentOwnedIngredients[ingName] || 0;
+                    const diff = ownedQty - requiredQty;
+                    const li = document.createElement('li');
+                    let diffStr = '';
+                    if (diff >= 0) {
+                        diffStr = `<span class="surplus">(+${diff})</span>`;
+                    } else {
+                        diffStr = `<span class="deficit">(${diff})</span>`;
+                    }
+                    li.innerHTML = `${ingName} ${requiredQty}個 ${diffStr}`;
+                    requiredIngredientsListEl.appendChild(li);
+                });
+            }
+            
+            function handleRemoveFromMenuClick(event) {
+                const menuIdToRemove = parseFloat(event.target.dataset.menuId);
+                const menuIndex = currentMenu.findIndex(item => item.id === menuIdToRemove);
+                if (menuIndex > -1) {
+                    currentMenu.splice(menuIndex, 1);
+                    updateAllDisplays();
+                }
+            }
+
+            function updateAllDisplays() {
+                const menuTotals = {};
+                currentMenu.forEach(menuItem => {
+                    const recipe = recipes.find(r => r.name === menuItem.name);
+                    if (recipe && recipe.ingredients) {
+                        recipe.ingredients.forEach(ing => {
+                            menuTotals[ing.name] = (menuTotals[ing.name] || 0) + ing.quantity;
+                        });
+                    }
+                });
+
+                const remainingIngredients = { ...currentOwnedIngredients };
+                for (const ingName in menuTotals) {
+                    remainingIngredients[ingName] = (remainingIngredients[ingName] || 0) - menuTotals[ingName];
+                }
+
+                displayMenu();
+                initializeIngredientInputs();
+                displayRequiredIngredients();
+                
+                const newAvailableRecipes = findRecipes(remainingIngredients);
+                displayAvailableRecipes(newAvailableRecipes, currentOwnedIngredients, menuTotals);
+                
+                displayRegisteredRecipes(currentOwnedIngredients, menuTotals);
+            }
+
+            function handleAddToMenuClick(event) {
+                const recipeNameToMake = event.target.dataset.recipeName;
+                const source = event.target.dataset.source; 
+                currentMenu.push({ id: Date.now() + Math.random(), name: recipeNameToMake, source: source }); 
+                updateAllDisplays();
+            }
+
+            checkRecipesButton.addEventListener('click', () => {
+                currentOwnedIngredients = {};
+                const quantityInputs = document.querySelectorAll('#owned-ingredients-inputs .ingredient-item input');
+                quantityInputs.forEach(input => {
+                    const materialName = input.dataset.materialName;
+                    const quantity = parseInt(input.value, 10);
+                    if (materialName && !isNaN(quantity)) { currentOwnedIngredients[materialName] = quantity; }
+                    else if (materialName) { currentOwnedIngredients[materialName] = 0; }
+                });
+                updateAllDisplays();
+            });
+            
+            resetMenuButton.addEventListener('click', () => {
+                currentMenu = [];
+                updateAllDisplays();
+            });
+
+            toggleRecipesButton.addEventListener('click', () => {
+                recipesListEl.classList.toggle('hidden');
+                toggleRecipesButton.textContent = recipesListEl.classList.contains('hidden') ? '表示する' : '非表示にする';
+            });
+
+            genreFilterButtonsContainer.querySelectorAll('.genre-button').forEach(button => {
+                button.addEventListener('click', () => {
+                    genreFilterButtonsContainer.querySelector('.active').classList.remove('active');
+                    button.classList.add('active');
+                    selectedGenre = button.dataset.genre;
+                    updateAllDisplays();
+                });
+            });
+
+            resetIngredientsButton.addEventListener('click', () => {
+                if (confirm('手持ちの材料をすべてリセットしますか？')) {
+                    currentOwnedIngredients = {};
+                    updateAllDisplays();
+                }
+            });
+
+            // 初期表示処理
+            updateAllDisplays();
+        });
+    </script>
+</body>
+</html>
